@@ -1,0 +1,23 @@
+name: EtherShield
+on: [push]
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Installer les dépendances
+        run: forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts
+
+      - name: Exploits + tests des corrections
+        run: forge test -vv
+
+      - name: Audit Slither
+        run: |
+          pip install slither-analyzer solc-select
+          solc-select install 0.8.24
+          solc-select use 0.8.24
+          slither . --filter-paths "lib|test" || true
